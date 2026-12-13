@@ -14,7 +14,7 @@ Ghostprint ranks potential spoofing orders in completed market simulations. An a
 
 ## Public leaderboard
 
-**Ghostprint scored 0.797 mean daily AP** on Simudyne’s public test, 0.006 above the organiser baseline of **0.791**. Ghostprint ranked **1st of 6 entries** when checked. Simudyne matched **1,938,047 of 1,938,047 orders** across 25 simulations. Each session contributes equally to the mean, regardless of its order count.
+**Ghostprint scored 0.804 mean daily AP** on Simudyne’s public test, 0.013 above the organiser baseline of **0.791**. Ghostprint ranked **1st of 6 entries** when checked. Simudyne matched **1,938,047 of 1,938,047 orders** across 25 simulations. Each session contributes equally to the mean, regardless of its order count.
 
 | Entry | Mean daily AP | Gap to organiser |
 | --- | ---: | ---: |
@@ -23,7 +23,8 @@ Ghostprint ranks potential spoofing orders in completed market simulations. An a
 | Ghostprint · [multiscale timing model](research/cohort.py) | 0.604 | −0.187 |
 | Ghostprint · [order graph and book pressure](research/joint_fit.py) | 0.664 | −0.127 |
 | Ghostprint · [two-pass graph ranking](research/support.py) | 0.775 | −0.016 |
-| Ghostprint · [burst and trade context](research/support.py) | **0.797** | **+0.006** |
+| Ghostprint · [burst and trade context](research/support.py) | 0.797 | +0.006 |
+| Ghostprint · [four-model second pass](research/support.py) | **0.804** | **+0.013** |
 
 [Public leaderboard](https://f-hackathon-website-f-hackathon.apps.pulse.gcp.simudyne.com/dashboard) · [Challenge rules](https://f-hackathon-website-f-hackathon.apps.pulse.gcp.simudyne.com/hackathon) · Results checked 13 December 2026. The browser demo uses the original lifecycle model. The training studies below use separate evaluation splits.
 
@@ -33,7 +34,17 @@ Genuine orders can arrive and disappear together. The [first pass](research/join
 
 The [second pass](research/support.py) reranks the top one in 30 orders per session. It checks whether nearby high-scoring orders share the same side, move together at different prices or withdraw at similar times. Three folds keep each training session out of the model that generates its first-pass scores. The winning model also counts separate bursts over 90 seconds to 30 minutes and measures the timing of trades and opposite-side orders around each burst.
 
-To reproduce the burst and trade context submission, provide all 80 labelled simulations in `data/train` (with optional fallback tapes in `data/reserve/features`) and all 25 public sessions in `data/public_test`. From the repository root, run `POLARS_MAX_THREADS=2 uv run --locked python research/support.py --campaign --public`. The script writes `data/cohort/campaign.parquet` locally. Omit `--public` for a development comparison on 20 held-out simulations of the same five instruments. The public results informed model selection and do not establish performance on new instruments or real markets.
+The final ensemble averages the raw scores of four second-pass models trained with different tree sizes and feature subsets. This lifted public AP from 0.797 to **0.804**. On the 20-session development split it scored 0.799, compared with 0.688 for the first pass alone.
+
+### Reproduce the ensemble submission
+
+Provide all 80 labelled simulations in `data/train` (with optional fallback tapes in `data/reserve/features`) and all 25 public sessions in `data/public_test`. Run this from the repository root.
+
+```sh
+POLARS_MAX_THREADS=2 uv run --locked python research/support.py --ensemble --public
+```
+
+The script writes `data/cohort/ensemble.parquet` locally. Omit `--public` for a development comparison on 20 held-out simulations of the same five instruments. The public results informed model selection and do not establish performance on new instruments or real markets.
 
 ## Follow one order
 
