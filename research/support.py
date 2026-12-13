@@ -97,7 +97,7 @@ def support(row, f, score, public, campaign=False):
     return index,np.column_stack([*scores,x]).astype('f')
 
 
-def main(public, campaign=False):
+def main(public, campaign=False, ensemble=False):
     CACHE.mkdir(parents=True,exist_ok=True)
     labels=pl.read_parquet(TRAIN/'labels.parquet').partition_by('file_id',as_dict=True)
     groups=pl.read_parquet(TRAIN/'files.parquet').sort('file_id').partition_by('symbol')
@@ -126,25 +126,37 @@ def main(public, campaign=False):
             index,x=support(row,f,z,False,campaign)
             meta.append((x,truth(row,f)[index]))
         print('Cross-fit fold',fold,flush=True)
-    second=fit(meta)
+    models=[fit(meta)]
+    if ensemble:
+        # Average raw margins. Random feature subsets decorrelate the second-stage trees.
+        from sklearn.ensemble import HistGradientBoostingClassifier
+        xx,yy=map(np.concatenate,zip(*meta))
+        for seed,leaves,rate,penalty,features in (
+            (17,12,.065,4,.50),(43,24,.055,6,.35),(89,16,.07,3,.65)):
+            models.append(HistGradientBoostingClassifier(
+                max_iter=190,max_leaf_nodes=leaves,learning_rate=rate,
+                l2_regularization=penalty,max_features=features,
+                early_stopping=False,random_state=seed).fit(xx,yy))
+        del xx,yy
+    del meta
     base=fit(train)
     for row in target:
         f=load(row,public)
         z=base.decision_function(f.select(engine.feature_columns(f)).to_numpy().astype('f'))
         index,x=support(row,f,z,public,campaign)
         r=z.copy()-100
-        r[index]=second.decision_function(x)
+        r[index]=np.mean([m.decision_function(x) for m in models],axis=0)
         if public:
             results.append(f.select(pl.lit(row['file_id']).alias('file_id'),'order_id').with_columns(score=r))
         else:
             y=truth(row,f)
             results.append([average_precision_score(y,s) for s in [z,r,.5*(z+r)]])
     if public:
-        pl.concat(results).write_parquet(OUT/('campaign.parquet' if campaign else 'support.parquet'))
+        pl.concat(results).write_parquet(OUT/('ensemble.parquet' if ensemble else 'campaign.parquet' if campaign else 'support.parquet'))
     else:
         print('Base, graph propagation, blend',np.round(results,3),np.mean(results,axis=0))
 
 
 if __name__=='__main__':
     with threadpool_limits(2):
-        main('--public' in sys.argv, '--campaign' in sys.argv)
+        main('--public' in sys.argv, '--campaign' in sys.argv or '--ensemble' in sys.argv, '--ensemble' in sys.argv)
