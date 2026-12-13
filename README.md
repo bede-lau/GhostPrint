@@ -26,7 +26,7 @@ Ghostprint ranks potential spoofing orders in completed market simulations. An a
 | Ghostprint · [burst and trade context](research/support.py) | 0.797 | +0.006 |
 | Ghostprint · [four-model second pass](research/support.py) | **0.804** | **+0.013** |
 
-[Public leaderboard](https://f-hackathon-website-f-hackathon.apps.pulse.gcp.simudyne.com/dashboard) · [Challenge rules](https://f-hackathon-website-f-hackathon.apps.pulse.gcp.simudyne.com/hackathon) · Results checked 13 December 2026. The browser demo uses the original lifecycle model. The training studies below use separate evaluation splits.
+[Public leaderboard in the hackathon console](https://f-hackathon-ui-f-hackathon.apps.pulse.gcp.simudyne.com/hackathon) (Pulse API key required) · [Challenge rules](https://f-hackathon-website-f-hackathon.apps.pulse.gcp.simudyne.com/hackathon) · Results checked 13 December 2026. The browser demo uses the original lifecycle model. The training studies below use separate evaluation splits.
 
 ### What improved the ranking?
 
