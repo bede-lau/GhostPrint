@@ -22,8 +22,9 @@ Ghostprint ranks potential spoofing orders in completed market simulations. An a
 | Ghostprint · [five-model sequence ensemble](research/public_rehearsal.py) | 0.508 | −0.283 |
 | Ghostprint · [multiscale timing model](research/cohort.py) | 0.604 | −0.187 |
 | Ghostprint · [order graph and book pressure](research/joint_fit.py) | 0.664 | −0.127 |
+| Ghostprint · [two-pass graph ranking](research/support.py) | 0.775 | −0.016 |
 
-Simudyne matched **1,938,047 of 1,938,047 orders**. The best Ghostprint submission scored **0.664**, 0.127 below the organiser baseline. These are public test scores. The browser demo uses the original lifecycle model, and the research below reports separate training-data experiments.
+Simudyne matched **1,938,047 of 1,938,047 orders**. The best Ghostprint submission scored **0.775**, 0.016 below the organiser baseline. These are public test scores. The browser demo uses the original lifecycle model, and the research below reports separate training-data experiments.
 
 ## Follow one order
 
