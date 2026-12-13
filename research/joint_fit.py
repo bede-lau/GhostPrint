@@ -14,11 +14,11 @@ TRAIN = Path("data/train")
 TEST = Path("data/public_test")
 
 
-def load(row, public=False):
+def load(row, public=False, *, test_root=TEST):
     key = row['file_id']
     target = CACHE / (key + ".parquet")
     if not target.exists():
-        path = TEST/'features'/(key+'.parquet') if public else engine.resolve_train_tape(key)
+        path = test_root/'features'/(key+'.parquet') if public else engine.resolve_train_tape(key)
         t = pl.read_parquet(path,columns=engine.TAPE_COLS)
         f = engine.extract_session_features(t,row['tick_size'],row['lot_size'])
         assert f['order_id'].equals(t.filter(pl.col('msg_type')=='PLACE')['order_id'].unique(maintain_order=True))

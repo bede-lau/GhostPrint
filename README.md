@@ -3,6 +3,7 @@
 <p align="center">
   <a href="https://ghostprint.bedelau59.chatgpt.site/"><strong>Open the demo</strong></a> &nbsp; · &nbsp;
   <a href="https://ghostprint.bedelau59.chatgpt.site/#validation">Try a blind comparison</a> &nbsp; · &nbsp;
+  <a href="#simudyne-leaderboard-results">Results</a> &nbsp; · &nbsp;
   <a href="#architecture">Architecture</a> &nbsp; · &nbsp;
   <a href="#research">Research</a> &nbsp; · &nbsp;
   <a href="#run-locally">Run locally</a>
@@ -12,39 +13,56 @@
 
 Ghostprint ranks potential spoofing orders in completed market simulations. An analyst can replay each order, check nearby trades and record why they would escalate, dismiss or defer the alert. The [public demo](https://ghostprint.bedelau59.chatgpt.site/) includes 65 Simudyne Pulse sessions and runs in the browser.
 
-## Public leaderboard
+<a id="public-leaderboard"></a>
 
-**Ghostprint scored 0.804 mean daily AP** on Simudyne’s public test, 0.013 above the organiser baseline of **0.791**. Ghostprint ranked **1st of 6 entries** when checked. Simudyne matched **1,938,047 of 1,938,047 orders** across 25 simulations. Each session contributes equally to the mean, regardless of its order count.
+## Simudyne leaderboard results
 
-| Entry | Mean daily AP | Gap to organiser |
+**Ghostprint ranked first on both boards.** On the public test it scored **0.821** mean daily average precision (AP) against Simudyne’s **0.791** organiser baseline. That’s **+0.030 AP**, or **3.79% higher** relative to the baseline.
+
+| Test set | Rank | Ghostprint | Comparison on the same set | Lead |
+| --- | ---: | ---: | --- | ---: |
+| Private · final submission | **1 of 5** | **0.805** | Runner-up · 0.636 | **+0.169** |
+| Public · best submission | **1 of 6** | **0.821** | Organiser baseline · 0.791 | **+0.030** |
+
+The private board lists no organiser baseline. Its margin compares the top two submissions. Simudyne matched every order across 25 sessions per split, with **1,937,785** orders on the private test and **1,938,047** on the public test. Each session carries equal weight.
+
+[Live standings](https://f-hackathon-ui-f-hackathon.apps.pulse.gcp.simudyne.com/hackathon) · [Scoring rules](https://f-hackathon-website-f-hackathon.apps.pulse.gcp.simudyne.com/hackathon#final) · Checked 13 December 2026. The console requires a Pulse API key. Look for **Bede Lau** on each board.
+
+### How the model ranks orders
+
+The [first pass](research/joint_fit.py) scores every order using [timing, price ladders, book pressure and trades](research/zai_features.py). During training it keeps all labelled spoofs and samples 3.5% of the other orders. Three training folds ensure each session’s first-pass scores come from a model trained on other sessions.
+
+The [second pass](research/support.py) reviews the highest-scoring one in 30 orders plus orders within 12 placements of a strong alert. It uses [38 additional features](research/refine_graph.py) to distinguish coordinated withdrawals from ordinary activity on both sides of the book. Four models contribute equally to the final ranking.
+
+<details>
+<summary><strong>See all eight public submissions</strong></summary>
+
+| Model | Mean daily AP | Gap to organiser |
 | --- | ---: | ---: |
-| Organiser baseline | 0.791 | — |
-| Ghostprint · [five-model sequence ensemble](research/public_rehearsal.py) | 0.508 | −0.283 |
-| Ghostprint · [multiscale timing model](research/cohort.py) | 0.604 | −0.187 |
-| Ghostprint · [order graph and book pressure](research/joint_fit.py) | 0.664 | −0.127 |
-| Ghostprint · [two-pass graph ranking](research/support.py) | 0.775 | −0.016 |
-| Ghostprint · [burst and trade context](research/support.py) | 0.797 | +0.006 |
-| Ghostprint · [four-model second pass](research/support.py) | **0.804** | **+0.013** |
+| [Five-model sequence ensemble](research/public_rehearsal.py) | 0.508 | −0.283 |
+| [Multiscale timing](research/cohort.py) | 0.604 | −0.187 |
+| [Order graph and book pressure](research/joint_fit.py) | 0.664 | −0.127 |
+| [Two-pass graph ranking](research/support.py) | 0.775 | −0.016 |
+| Burst and trade context | 0.797 | +0.006 |
+| Four-model second pass | 0.804 | +0.013 |
+| Wider shortlist | 0.809 | +0.018 |
+| [Wider shortlist with group and trade features](research/refine_graph.py) | **0.821** | **+0.030** |
 
-[Public leaderboard in the hackathon console](https://f-hackathon-ui-f-hackathon.apps.pulse.gcp.simudyne.com/hackathon) (Pulse API key required) · [Challenge rules](https://f-hackathon-website-f-hackathon.apps.pulse.gcp.simudyne.com/hackathon) · Results checked 13 December 2026. The browser demo uses the original lifecycle model. The training studies below use separate evaluation splits.
+</details>
 
-### What improved the ranking?
+### Reproduce the submitted model
 
-Genuine orders can arrive and disappear together. The [first pass](research/joint_fit.py) scores each order using [timing, price ladders, book pressure and trades](research/zai_features.py). It keeps every labelled spoof and samples 3.5% of the negative orders during training.
-
-The [second pass](research/support.py) reranks the top one in 30 orders per session. It checks whether nearby high-scoring orders share the same side, move together at different prices or withdraw at similar times. Three folds keep each training session out of the model that generates its first-pass scores. The winning model also counts separate bursts over 90 seconds to 30 minutes and measures the timing of trades and opposite-side orders around each burst.
-
-The final ensemble averages the raw scores of four second-pass models trained with different tree sizes and feature subsets. This lifted public AP from 0.797 to **0.804**. On the 20-session development split it scored 0.799, compared with 0.688 for the first pass alone.
-
-### Reproduce the ensemble submission
-
-Provide all 80 labelled simulations in `data/train` (with optional fallback tapes in `data/reserve/features`) and all 25 public sessions in `data/public_test`. Run this from the repository root.
+Use Python 3.12 and the released Pulse files. Put all 80 labelled simulations in `data/train/`, with `data/reserve/features/` available as a fallback for training tapes. Extract each test split into its own directory, `data/public_test/` or `data/private_test/`. From the repository root, run the command for the split you want to score.
 
 ```sh
-POLARS_MAX_THREADS=2 uv run --locked python research/support.py --ensemble --public
+uv sync --locked --python 3.12
+POLARS_MAX_THREADS=2 uv run --offline --locked python research/support.py --graph --public
+POLARS_MAX_THREADS=2 uv run --offline --locked python research/support.py --graph --private
 ```
 
-The script writes `data/cohort/ensemble.parquet` locally. Omit `--public` for a development comparison on 20 held-out simulations of the same five instruments. The public results informed model selection and do not establish performance on new instruments or real markets.
+These commands fit the model locally and write `data/cohort/wide-graph.parquet` and `data/cohort/wide-graph-private.parquet` respectively. Neither command uploads predictions. A separate run reproduced the submitted private file byte for byte.
+
+The public scores informed model selection. Simudyne allowed one private submission. Both tests use simulated order flow. Performance on live exchanges remains untested. The [browser demo](https://ghostprint.bedelau59.chatgpt.site/) uses the original lifecycle model.
 
 ## Follow one order
 
@@ -62,7 +80,7 @@ A defensible note might read *“Both sides withdrew. Check whether the same pat
 
 ## Architecture
 
-The command line and browser use **one ranking per session**. Each distinct placed order gets one score, even when it changes price or size. Ties go to the earlier placement.
+The demo’s prediction CLI and browser use **one ranking per session**. Each distinct placed order gets one score, even when it changes price or size. Ties go to the earlier placement.
 
 ![Session data and trained weights feed scoring.py. The ranking goes to predict.py for CSV and review.py for evidence. The local server or static snapshot delivers the evidence to the browser.](docs/readme/architecture.svg)
 
@@ -100,7 +118,7 @@ We tested the method on [64 development sessions](docs/sequence-study.md), then 
 
 **Why track both measures?** AP evaluates the full ranking. A reviewer sees only the first 20. In simulation 04, AP rose from 0.410 to 0.503 while the shortlist fell from 20 true positives to 13. The chart follows the [per-session results](docs/reserve-study.md#results-by-session) in file order.
 
-These 16 runs share one instrument and one calibration date. Performance on a live exchange or a private test set remains unknown.
+These 16 runs share one instrument and one calibration date. This earlier experiment is separate from the [leaderboard evaluation](#simudyne-leaderboard-results).
 
 [Study design](docs/research.md) · [Feature experiments](docs/sequence-study.md) · [Holdout protocol](docs/reserve-study.md#protocol) · [Next experiments](docs/next-steps.md)
 
@@ -118,7 +136,7 @@ uv run --offline ghostprint --input data/train
 Open [localhost:8794](http://127.0.0.1:8794). **Escalate** saves a decision locally. It sends nothing to an external case system.
 
 <details>
-<summary><strong>Score an entire split</strong></summary>
+<summary><strong>Score an entire split with the demo model</strong></summary>
 
 Place the complete public split under `data/public_test/`. Every feature file listed in its manifest must be present.
 

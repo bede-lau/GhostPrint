@@ -1,5 +1,5 @@
 """Cross-fit the graph ranker by simulation and learn how much to trust nearby alerts."""
-import sys
+import argparse
 import numpy as np
 import polars as pl
 from sklearn.metrics import average_precision_score
@@ -9,8 +9,24 @@ from joint_fit import TRAIN, TEST, CACHE, OUT, engine, fit, load
 C = pl.col
 
 
-def support(row, f, score, public, campaign=False):
-    path = TEST/'features'/(row['file_id']+'.parquet') if public else engine.resolve_train_tape(row['file_id'])
+def shortlist(score):
+    k = len(score) // 30
+    return np.argpartition(-score, k)[:k]
+
+
+def expanded(score):
+    """Include orders within 12 first placements of a positive first-pass margin."""
+    hits = np.flatnonzero(score > 0)
+    mask = np.zeros(len(score), dtype=bool)
+    mask[shortlist(score)] = True
+    for offset in range(-12, 13):
+        near = hits + offset
+        mask[near[(near >= 0) & (near < len(score))]] = True
+    return np.flatnonzero(mask)
+
+
+def support(row, f, score, public, campaign=False, *, select=shortlist, test_root=TEST):
+    path = test_root/'features'/(row['file_id']+'.parquet') if public else engine.resolve_train_tape(row['file_id'])
     t = pl.read_parquet(path,columns=['timestamp','order_id','msg_type','side','price','size'])
     ns=t['timestamp'].cast(pl.Int64).to_numpy()
     t=t.with_columns(time=(ns-ns[0])*1e-6).with_row_index('i')
@@ -20,8 +36,7 @@ def support(row, f, score, public, campaign=False):
     frame=f.select('order_id','n_place').join(orders,on='order_id',maintain_order='left')
     a,b,i,j,s,p,q,m=[frame[k].to_numpy().astype(float) for k in ('a','b','i','j','side','price','size','n_place')]
     p=np.rint(p/row['tick_size'])
-    index=np.argpartition(-score,len(f)//30)[:len(f)//30]
-    # Use the strongest 3.3% as candidates, with the full tape as context.
+    index=select(score)
     u=index[:,None]
     v=np.clip(u+np.r_[-36:0,1:37],0,len(f)-1)
     da,db=abs(a[u]-a[v]),abs(b[u]-b[v])
@@ -97,15 +112,25 @@ def support(row, f, score, public, campaign=False):
     return index,np.column_stack([*scores,x]).astype('f')
 
 
-def main(public, campaign=False, ensemble=False):
+def main(public, campaign=False, ensemble=False, *, wide=False, test_root=TEST, augment=None):
+    select = expanded if wide else shortlist
     CACHE.mkdir(parents=True,exist_ok=True)
     labels=pl.read_parquet(TRAIN/'labels.parquet').partition_by('file_id',as_dict=True)
     groups=pl.read_parquet(TRAIN/'files.parquet').sort('file_id').partition_by('symbol')
     rows=[g.row(i,named=True) for i in range(16) for g in groups]
     n=80 if public else 60
-    target=list(pl.read_parquet(TEST/'files.parquet').iter_rows(named=True)) if public else rows[n:]
+    target=list(pl.read_parquet(test_root/'files.parquet').iter_rows(named=True)) if public else rows[n:]
     train,meta,results=[],[],[]
     rng=np.random.default_rng(1404)
+
+    def candidates(row, f, z, testing):
+        idx,x=support(row,f,z,testing,campaign,select=select,test_root=test_root)
+        if augment is not None:
+            extra=augment(row,f,z,idx,test_root if testing else TRAIN)
+            if extra.shape[0]!=len(idx) or np.isinf(extra).any():
+                raise ValueError("Invalid candidate features")
+            x=np.column_stack([x,extra]).astype('f')
+        return idx,x
 
     def truth(row,f):
         y=f.select('order_id').join(labels[row['file_id'],],on='order_id',validate='1:1',maintain_order='left')['label'].to_numpy()
@@ -123,9 +148,13 @@ def main(public, campaign=False, ensemble=False):
             if (i//5)%3!=fold:continue
             f=load(row)
             z=model.decision_function(f.select(engine.feature_columns(f)).to_numpy().astype('f'))
-            index,x=support(row,f,z,False,campaign)
-            meta.append((x,truth(row,f)[index]))
+            index,x=candidates(row,f,z,False)
+            meta.append((i, (x,truth(row,f)[index])))
         print('Cross-fit fold',fold,flush=True)
+    # The wider model was fitted in simulation order. Preserve fold order for prior runs.
+    if wide:
+        meta.sort(key=lambda part: part[0])
+    meta=[part for _,part in meta]
     models=[fit(meta)]
     if ensemble:
         # Average raw margins. Random feature subsets decorrelate the second-stage trees.
@@ -141,9 +170,9 @@ def main(public, campaign=False, ensemble=False):
     del meta
     base=fit(train)
     for row in target:
-        f=load(row,public)
+        f=load(row,public,test_root=test_root)
         z=base.decision_function(f.select(engine.feature_columns(f)).to_numpy().astype('f'))
-        index,x=support(row,f,z,public,campaign)
+        index,x=candidates(row,f,z,public)
         r=z.copy()-100
         r[index]=np.mean([m.decision_function(x) for m in models],axis=0)
         if public:
@@ -152,11 +181,31 @@ def main(public, campaign=False, ensemble=False):
             y=truth(row,f)
             results.append([average_precision_score(y,s) for s in [z,r,.5*(z+r)]])
     if public:
-        pl.concat(results).write_parquet(OUT/('ensemble.parquet' if ensemble else 'campaign.parquet' if campaign else 'support.parquet'))
+        name='wide' if wide else 'ensemble' if ensemble else 'campaign' if campaign else 'support'
+        if augment is not None:
+            name+='-graph'
+        suffix='-private' if test_root != TEST else ''
+        pl.concat(results).write_parquet(OUT/f'{name}{suffix}.parquet')
     else:
         print('Base, graph propagation, blend',np.round(results,3),np.mean(results,axis=0))
 
 
 if __name__=='__main__':
+    parser=argparse.ArgumentParser(description="Fit and score offline. No uploads.")
+    split=parser.add_mutually_exclusive_group()
+    split.add_argument('--public',action='store_true')
+    split.add_argument('--private',action='store_true')
+    parser.add_argument('--campaign',action='store_true')
+    parser.add_argument('--ensemble',action='store_true')
+    parser.add_argument('--wide',action='store_true',help="Ensemble with expanded candidate selection")
+    parser.add_argument('--graph',action='store_true',help="Expanded ensemble with burst and execution features")
+    args=parser.parse_args()
+    augment=None
+    if args.graph:
+        from refine_graph import extra as augment
+    wide=args.wide or args.graph
+    ensemble=args.ensemble or wide
     with threadpool_limits(2):
-        main('--public' in sys.argv, '--campaign' in sys.argv or '--ensemble' in sys.argv, '--ensemble' in sys.argv)
+        main(args.public or args.private, args.campaign or ensemble, ensemble,
+             wide=wide, test_root=TRAIN.with_name('private_test') if args.private else TEST,
+             augment=augment)
