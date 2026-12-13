@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ghostprint"
+version = "0.1.0"
+description = "Offline completed-session order ranking and evidence review"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy==2.5.5",
+    "polars==2.2.0",
+    "scikit-learn==1.10.0",
+    "threadpoolctl>=3.5",
+]
+
+[project.scripts]
+predict = "ghostprint.predict:main"
+ghostprint = "ghostprint.server:main"
+train-ghostprint = "ghostprint.train:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "hypothesis>=6"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"web" = "ghostprint/web"

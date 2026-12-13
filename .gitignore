@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+/data/
+.venv/
+__pycache__/
+.pytest_cache/
+.hypothesis/
+*.py[cod]
+node_modules/
+dist/
+/sites/ghostprint/

@@ -1,0 +1,70 @@
+.case-assistant {
+  padding: 18px 24px 20px;
+  overflow-wrap: anywhere;
+}
+.case-assistant .row {
+  gap: 4px 12px;
+  flex-wrap: wrap;
+}
+.case-assistant .tiny {
+  padding: 7px 0;
+}
+.case-assistant .dialogue {
+  max-height: 305px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scroll-padding: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.case-assistant .turn {
+  margin: 13px 0;
+}
+.case-assistant .turn p {
+  max-width: 77ch;
+  color: #304746;
+}
+.case-assistant .turn b {
+  display: block;
+  margin-bottom: 5px;
+}
+.case-assistant .prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+}
+.case-assistant .prompts button {
+  color: #21594f;
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: #edf5f1;
+  text-align: left;
+}
+.case-assistant .prompts button:hover {
+  background: #e0efe7;
+}
+.case-assistant .turn button {
+  margin: 0 14px 0 3px;
+}
+.case-assistant form {
+  display: flex;
+  gap: 8px;
+}
+.case-assistant input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid #cbd6d2;
+  border-radius: 7px;
+  font-size: 14px;
+}
+@media (max-width: 940px) {
+  .case-assistant {
+    padding: 14px 16px 16px;
+  }
+  .case-assistant input {
+    font-size: 16px;
+  }
+}

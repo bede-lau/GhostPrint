@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ghostprint · Market surveillance</title>
+    <meta name="description" content="Investigate potential spoofing in simulated markets. Review ranked alerts, replay the order book and compare your judgment with the simulation." />
+    <meta name="application-name" content="Ghostprint" />
+    <meta name="theme-color" content="#142124" />
+    <link rel="canonical" href="https://ghostprint.bedelau59.chatgpt.site/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ghostprint" />
+    <meta property="og:title" content="Ghostprint · Market surveillance" />
+    <meta property="og:description" content="Which order was the spoof? Replay the order book and test your judgment on simulated trading sessions." />
+    <meta property="og:url" content="https://ghostprint.bedelau59.chatgpt.site/" />
+    <meta property="og:image" content="https://ghostprint.bedelau59.chatgpt.site/ghostprint-share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Ghostprint market surveillance. Which order was the spoof?" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Ghostprint · Market surveillance" />
+    <meta name="twitter:description" content="Review ranked alerts and replay the evidence behind each order." />
+    <meta name="twitter:image" content="https://ghostprint.bedelau59.chatgpt.site/ghostprint-share.png" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/assistant.css" />
+    <link rel="stylesheet" href="/case.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="#review" class="brand">
+        <svg
+          width="36"
+          height="38"
+          viewBox="0 0 40 40"
+          fill="none"
+          stroke="#bafa91"
+          stroke-width="3.4"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M4 29V17a15 15 0 0130 0v7M9 33V17a10 10 0 0120 0v14M14 28V17a5 5 0 0110 0v17M19 17v14"
+          />
+        </svg>
+        Ghostprint
+      </a>
+      <nav>
+        <a href="#review" class="on">Review queue</a>
+        <a href="#validation" hidden>Validation</a>
+      </nav>
+      <div class="end"><div class="avatar">BL</div></div>
+    </header>
+    <main>
+      <div class="top">
+        <h1>Order review</h1>
+        <div class="kv" id="tools" hidden>
+          <details id="sessions">
+            <summary aria-label="Choose session"></summary>
+            <div id="options"></div>
+          </details>
+          <span id="total"></span>
+          <button id="export" class="tiny">Export CSV</button>
+        </div>
+      </div>
+      <p role="status" id="status">Loading sessions…</p>
+      <div id="review" class="grid" hidden>
+        <aside>
+          <div class="row">
+            <h2>
+              <select aria-label="Review budget" id="budget">
+                <option value="20">Top 20 orders</option>
+                <option value="50">Top 50 orders</option>
+              </select>
+            </h2>
+            <span class="pill"></span>
+          </div>
+          <form class="search" role="search">
+            <button aria-label="Search by exact order ID">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              >
+                <circle cx="10" cy="10" r="7" />
+                <path d="m15 15 6 6" />
+              </svg>
+            </button>
+            <input
+              type="search"
+              placeholder="Find exact order ID"
+              aria-label="Find exact order ID"
+              required
+            />
+            <span class="mono">/</span>
+          </form>
+          <div class="toolbar">
+            <span role="status"></span>
+            <button class="tiny undo" disabled>Undo</button>
+          </div>
+          <div class="queue"></div>
+        </aside>
+        <div class="pane"></div>
+      </div>
+      <div id="validation" hidden></div>
+    </main>
+  </body>
+</html>
