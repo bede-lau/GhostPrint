@@ -12,6 +12,17 @@
 
 Ghostprint ranks potential spoofing orders in completed market simulations. An analyst can replay each order, check nearby trades and record why they would escalate, dismiss or defer the alert. The [public demo](https://ghostprint.bedelau59.chatgpt.site/) includes 65 Simudyne Pulse sessions and runs in the browser.
 
+## Public leaderboard
+
+[Simudyne](https://f-hackathon-website-f-hackathon.apps.pulse.gcp.simudyne.com/hackathon) scores every session by average precision (AP) and gives each of the 25 public sessions equal weight. The [public leaderboard](https://f-hackathon-website-f-hackathon.apps.pulse.gcp.simudyne.com/dashboard) reported these results on 13 December 2026.
+
+| Entry | Mean daily AP | Gap to organiser |
+| --- | ---: | ---: |
+| Organiser baseline | 0.791 | — |
+| Ghostprint · [five-model sequence ensemble](research/public_rehearsal.py) | 0.508 | −0.283 |
+
+Simudyne matched **1,938,047 of 1,938,047 orders**. The best Ghostprint submission scored **0.508**, 0.283 below the organiser baseline. These are public test scores. The browser demo uses the original lifecycle model, and the research below reports separate training-data experiments.
+
 ## Follow one order
 
 Open the **GSK · 14 Apr 2026** session and select **#03**. A seller displayed 412 lots, moved two ticks closer to buyers and withdrew the entire order. Would you escalate?
