@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 548" width="1000" height="548" role="img" aria-labelledby="title desc" font-family="Helvetica Neue,Helvetica,Arial,sans-serif">
+<title id="title">Ghostprint architecture</title>
+<desc id="desc">Session features and lifecycle weights produce one ranking. Prediction writes the CSV. Review adds evidence, then the local HTTP server or a static export delivers it to the browser.</desc>
+<rect x="0" y="0" width="1000" height="548" rx="20" fill="#102729" />
+<defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#83b9ab"/></marker></defs>
+<text x="38" y="45" fill="#99bdb4" font-size="16" font-weight="600" text-anchor="start" letter-spacing="1.6">01   /   INPUT</text>
+<text x="382" y="45" fill="#99bdb4" font-size="16" font-weight="600" text-anchor="start" letter-spacing="1.6">02   /   RANKING</text>
+<text x="715" y="45" fill="#99bdb4" font-size="16" font-weight="600" text-anchor="start" letter-spacing="1.6">03   /   DELIVERY</text>
+<path d="M294 118H370" stroke="#83b9ab" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M294 247H325Q338 247 338 234V179Q338 166 351 166H370" stroke="#83b9ab" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M615 117H703" stroke="#83b9ab" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M615 166H657Q670 166 670 179V234Q670 247 683 247H703" stroke="#83b9ab" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="38" y="74" width="256" height="89" rx="12" fill="#203e3e" />
+<text x="58" y="110" fill="#fff" font-size="23" font-weight="650" text-anchor="start" letter-spacing="-0.45">Session data</text>
+<text x="58" y="140" fill="#b8d6ce" font-size="17" font-weight="450" text-anchor="start" letter-spacing="0" font-family="Menlo,Consolas,monospace">files + features</text>
+<rect x="38" y="203" width="256" height="89" rx="12" fill="#203e3e" />
+<text x="58" y="239" fill="#fff" font-size="23" font-weight="650" text-anchor="start" letter-spacing="-0.45">Trained model</text>
+<text x="58" y="269" fill="#b8d6ce" font-size="17" font-weight="450" text-anchor="start" letter-spacing="0" font-family="Menlo,Consolas,monospace">lifecycle.pkl</text>
+<rect x="382" y="74" width="233" height="136" rx="13" fill="#bafa91" />
+<text x="402" y="111" fill="#142c2d" font-size="25" font-weight="700" text-anchor="start" letter-spacing="-0.6">Score orders</text>
+<text x="402" y="143" fill="#245440" font-size="20" font-weight="400" text-anchor="start" letter-spacing="0">11 features</text>
+<text x="402" y="182" fill="#245440" font-size="18" font-weight="500" text-anchor="start" letter-spacing="0" font-family="Menlo,Consolas,monospace">scoring.py</text>
+<rect x="715" y="74" width="247" height="89" rx="12" fill="#203e3e" />
+<text x="735" y="110" fill="#fff" font-size="23" font-weight="650" text-anchor="start" letter-spacing="-0.45">Ranked CSV</text>
+<text x="735" y="140" fill="#b8d6ce" font-size="17" font-weight="450" text-anchor="start" letter-spacing="0" font-family="Menlo,Consolas,monospace">predict.py</text>
+<rect x="715" y="203" width="247" height="89" rx="12" fill="#203e3e" />
+<text x="735" y="239" fill="#fff" font-size="23" font-weight="650" text-anchor="start" letter-spacing="-0.45">Order evidence</text>
+<text x="735" y="269" fill="#b8d6ce" font-size="17" font-weight="450" text-anchor="start" letter-spacing="0" font-family="Menlo,Consolas,monospace">review.py</text>
+<path d="M838 292V378" stroke="#83b9ab" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M838 292V321Q838 335 824 335H516Q502 335 502 349V378" stroke="#83b9ab" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M382 433H308" stroke="#83b9ab" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M838 479V502Q838 516 824 516H179Q166 516 166 502V491" stroke="#83b9ab" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="715" y="389" width="247" height="89" rx="12" fill="#203e3e" />
+<text x="735" y="425" fill="#fff" font-size="23" font-weight="650" text-anchor="start" letter-spacing="-0.45">Static snapshot</text>
+<text x="735" y="455" fill="#b8d6ce" font-size="17" font-weight="450" text-anchor="start" letter-spacing="0" font-family="Menlo,Consolas,monospace">export_site.py</text>
+<rect x="382" y="389" width="233" height="89" rx="12" fill="#203e3e" />
+<text x="402" y="425" fill="#fff" font-size="23" font-weight="650" text-anchor="start" letter-spacing="-0.45">Local API</text>
+<text x="402" y="455" fill="#b8d6ce" font-size="17" font-weight="450" text-anchor="start" letter-spacing="0" font-family="Menlo,Consolas,monospace">server.py</text>
+<rect x="38" y="389" width="256" height="89" rx="12" fill="#99e3d5" />
+<text x="58" y="425" fill="#142c2d" font-size="23" font-weight="650" text-anchor="start" letter-spacing="-0.45">Analyst console</text>
+<text x="58" y="455" fill="#235448" font-size="17" font-weight="450" text-anchor="start" letter-spacing="0" font-family="Menlo,Consolas,monospace">web/</text>
+<text x="38" y="359" fill="#99bdb4" font-size="16" font-weight="600" text-anchor="start" letter-spacing="1.6">04   /   REVIEW</text>
+<text x="499" y="268" fill="#b8d6ce" font-size="20" font-weight="450" text-anchor="middle" letter-spacing="0">One ranking feeds</text>
+<text x="499" y="295" fill="#b8d6ce" font-size="20" font-weight="450" text-anchor="middle" letter-spacing="0">both outputs.</text>
+</svg>

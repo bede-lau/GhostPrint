@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 282" width="1000" height="282" role="img" aria-labelledby="title desc" font-family="Helvetica Neue,Helvetica,Arial,sans-serif">
+<title id="title">Ghostprint</title>
+<desc id="desc">Market surveillance. Which orders deserve a closer look? A fingerprint dissolves into bid and ask bars.</desc>
+<rect x="0" y="0" width="1000" height="282" rx="20" fill="#102729" />
+<defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#39605a"/></pattern><linearGradient id="ink"><stop stop-color="#55cfb2"/><stop offset=".55" stop-color="#bafa91"/><stop offset="1" stop-color="#c3fc93"/></linearGradient></defs>
+<rect x="498" y="18" width="485" height="250" rx="8" fill="url(#dots)" opacity=".73"/>
+<rect x="48" y="50.5" width="4.7" height="9" rx="2" fill="#bafa91" />
+<rect x="56" y="46" width="4.7" height="18" rx="2" fill="#bafa91" />
+<rect x="64" y="43.5" width="4.7" height="23" rx="2" fill="#bafa91" />
+<rect x="72" y="48" width="4.7" height="14" rx="2" fill="#bafa91" />
+<text x="92" y="61" fill="#bafa91" font-size="16" font-weight="650" text-anchor="start" letter-spacing="2.2">MARKET SURVEILLANCE</text>
+<text x="43" y="161" fill="#f9fffa" font-size="94" font-weight="700" text-anchor="start" letter-spacing="-5.6">Ghostprint</text>
+<text x="49" y="216" fill="#c6dcd5" font-size="25" font-weight="400" text-anchor="start" letter-spacing="-0.4">Which orders deserve a closer look?</text>
+<path d="M732 215V143a12 12 0 0 1 24 0V226" stroke="url(#ink)" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M721.5 238V143a22.5 22.5 0 0 1 45 0V207" stroke="url(#ink)" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M711 225V143a33 33 0 0 1 66 0V247" stroke="url(#ink)" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M700.5 202V143a43.5 43.5 0 0 1 87 0V219" stroke="url(#ink)" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M690 211V143a54 54 0 0 1 108 0V207" stroke="url(#ink)" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M798 224v11" stroke="#fe926f" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M679.5 234V143a64.5 64.5 0 0 1 129 0V196" stroke="url(#ink)" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M808.5 213v17" stroke="#fe926f" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M669 217V143a75 75 0 0 1 150 0V184" stroke="url(#ink)" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M819 201v25" stroke="#fe926f" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M658.5 200V143a85.5 85.5 0 0 1 171 0V172" stroke="url(#ink)" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M829.5 189v34" stroke="#fe926f" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M648 184V143a96 96 0 0 1 192 0V157" stroke="url(#ink)" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M840 174v31" stroke="#fe926f" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M637.5 157V143a106.5 106.5 0 0 1 213 0V155" stroke="url(#ink)" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M850.5 172v17" stroke="#fe926f" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M744 142v98" stroke="#bafa91" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="515" y="203" width="6.5" height="24" rx="3.2" fill="#38ae99" />
+<rect x="525" y="185" width="6.5" height="42" rx="3.2" fill="#38ae99" />
+<rect x="535" y="141" width="6.5" height="86" rx="3.2" fill="#38ae99" />
+<rect x="545" y="165" width="6.5" height="62" rx="3.2" fill="#38ae99" />
+<rect x="555" y="181" width="6.5" height="46" rx="3.2" fill="#38ae99" />
+<rect x="565" y="112" width="6.5" height="115" rx="3.2" fill="#38ae99" />
+<rect x="575" y="162" width="6.5" height="65" rx="3.2" fill="#38ae99" />
+<rect x="585" y="130" width="6.5" height="97" rx="3.2" fill="#38ae99" />
+<rect x="595" y="149" width="6.5" height="78" rx="3.2" fill="#38ae99" />
+<rect x="605" y="90" width="6.5" height="137" rx="3.2" fill="#38ae99" />
+<rect x="615" y="105" width="6.5" height="122" rx="3.2" fill="#38ae99" />
+<rect x="625" y="81" width="6.5" height="146" rx="3.2" fill="#38ae99" />
+<rect x="858" y="170" width="6.5" height="57" rx="3.2" fill="#fe926f" />
+<rect x="868.5" y="144" width="6.5" height="83" rx="3.2" fill="#fe926f" />
+<rect x="879" y="93" width="6.5" height="134" rx="3.2" fill="#fe926f" />
+<rect x="889.5" y="132" width="6.5" height="95" rx="3.2" fill="#fe926f" />
+<rect x="900" y="153" width="6.5" height="74" rx="3.2" fill="#fe926f" />
+<rect x="910.5" y="171" width="6.5" height="56" rx="3.2" fill="#fe926f" />
+<rect x="921" y="149" width="6.5" height="78" rx="3.2" fill="#fe926f" />
+<rect x="931.5" y="194" width="6.5" height="33" rx="3.2" fill="#fe926f" />
+<rect x="942" y="183" width="6.5" height="44" rx="3.2" fill="#fe926f" />
+<rect x="952.5" y="201" width="6.5" height="26" rx="3.2" fill="#fe926f" />
+</svg>

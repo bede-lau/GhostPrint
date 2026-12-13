@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 302" width="1000" height="302" role="img" aria-labelledby="title desc" font-family="Helvetica Neue,Helvetica,Arial,sans-serif">
+<title id="title">The 616 millisecond order</title>
+<desc id="desc">GSK ask 03 started at 2,177, repriced to 2,175 after 286.950 milliseconds and was cancelled after 616.493 milliseconds with no resting fill.</desc>
+<rect x="0" y="0" width="1000" height="302" rx="20" fill="#f5f8f5" />
+<text x="38" y="44" fill="#006c60" font-size="17" font-weight="700" text-anchor="start" letter-spacing="1.5">GSK   /   ASK #03</text>
+<text x="962" y="44" fill="#496362" font-size="16" font-weight="600" text-anchor="end" letter-spacing="1.5">14 APR 2026    ·    LSE</text>
+<path d="M38 65H962" stroke="#cbded8" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="88" y="138" fill="#496362" font-size="20" font-weight="500" text-anchor="end" letter-spacing="0">2,177</text>
+<text x="88" y="220" fill="#496362" font-size="20" font-weight="500" text-anchor="end" letter-spacing="0">2,175</text>
+<path d="M114 132H950M114 214H950" stroke="#cbded8" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 6"/>
+<path d="M114 132H476.58976176534037V214H893" stroke="#006c60" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="114" cy="132" r="8" fill="#006c60" />
+<circle cx="476.58976176534037" cy="214" r="8" fill="#006c60" />
+<circle cx="893" cy="214" r="13" fill="#b34730" />
+<path d="M888 209l10 10m0-10-10 10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="114" y="110" fill="#142c2d" font-size="24" font-weight="700" text-anchor="start" letter-spacing="0">412 lots placed</text>
+<text x="493.58976176534037" y="182" fill="#142c2d" font-size="24" font-weight="700" text-anchor="start" letter-spacing="0">Repriced</text>
+<text x="926" y="182" fill="#b34730" font-size="24" font-weight="700" text-anchor="end" letter-spacing="0">Cancelled</text>
+<path d="M114 234v12" stroke="#92a9a5" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="114" y="275" fill="#496362" font-size="19" font-weight="500" text-anchor="start" letter-spacing="0" font-family="Menlo,Consolas,monospace">0 ms</text>
+<path d="M476.58976176534037 234v12" stroke="#92a9a5" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="476.58976176534037" y="275" fill="#496362" font-size="19" font-weight="500" text-anchor="middle" letter-spacing="0" font-family="Menlo,Consolas,monospace">286.950 ms</text>
+<path d="M893 234v12" stroke="#92a9a5" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="893" y="275" fill="#496362" font-size="19" font-weight="500" text-anchor="middle" letter-spacing="0" font-family="Menlo,Consolas,monospace">616.493 ms</text>
+</svg>
