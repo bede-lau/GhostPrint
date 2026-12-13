@@ -9,7 +9,7 @@ from joint_fit import TRAIN, TEST, CACHE, OUT, engine, fit, load
 C = pl.col
 
 
-def support(row, f, score, public):
+def support(row, f, score, public, campaign=False):
     path = TEST/'features'/(row['file_id']+'.parquet') if public else engine.resolve_train_tape(row['file_id'])
     t = pl.read_parquet(path,columns=['timestamp','order_id','msg_type','side','price','size'])
     ns=t['timestamp'].cast(pl.Int64).to_numpy()
@@ -48,11 +48,56 @@ def support(row, f, score, public):
     for radius in (1000,30000,180000,600000):
         low,high=np.searchsorted(a,a[index]-radius),np.searchsorted(a,a[index]+radius,'right')
         scores.extend([total[high]-total[low]-prob[index],high-low])
+    if campaign:
+        # Separate evidence from distinct bursts and from within this burst.
+        high=a[score>0]
+        t0=a[index]
+        before,after=np.searchsorted(high,[t0-5000,t0+5000])
+        for sec in (90,240,480,900,1800):
+            lo,hi=np.searchsorted(high,[t0-sec*1000,t0+sec*1000])
+            scores.extend([before-lo+hi-after,np.minimum(before-lo,hi-after)])
+        gaps=np.diff(high,prepend=-np.inf)
+        high=high[gaps>5000]
+        for sec in (180,480,1200):
+            lo,hi=np.searchsorted(high,[t0-sec*1000,t0+sec*1000])
+            scores.append(hi-lo)
+        scores.extend([t0,a[-1]-t0,t0/a[-1]])
+        for window in (300,3000):
+            group=possible & (da<window) & (z>-2)
+            vals=np.where(group,a[v],a[u])
+            start=vals.min(axis=1)
+            last=vals.max(axis=1)
+            end=np.where(group,b[v],b[u]).min(axis=1)
+            finish=np.where(group,b[v],b[u]).max(axis=1)
+            dist=f['dist0'].to_numpy()
+            scores.extend([group.sum(axis=1),last-start,finish-end,end-last,
+                           np.where(group,dist[v],dist[u]).min(axis=1),
+                           (group & (f['fills'].to_numpy()[v]>0)).sum(axis=1),
+                           (group & (dm==0)).sum(axis=1)])
+            # A possible beneficiary can rest on the other side or take liquidity.
+            side=t['side'].to_numpy()
+            trade=(t['msg_type']=='TRADE').to_numpy()
+            for event,sign in ((trade,1),(trade,-1),((t['msg_type']=='PLACE').to_numpy(),-1)):
+                prev=np.full(len(index),np.inf)
+                nxt=prev.copy()
+                near=prev.copy()
+                count=prev.copy()
+                for direction in (1,-1):
+                    mask=s[index]==direction
+                    times=t['time'].to_numpy()[event&(side==sign*direction)]
+                    left=np.searchsorted(times,start[mask])
+                    right=np.searchsorted(times,last[mask])
+                    top=np.searchsorted(times,end[mask])
+                    prev[mask]=start[mask]-np.r_[-np.inf,times][left]
+                    nxt[mask]=np.r_[times,np.inf][right]-last[mask]
+                    near[mask]=end[mask]-np.r_[-np.inf,times][top]
+                    count[mask]=top-left
+                scores.extend([np.minimum(1e6,h) for h in (prev,nxt,near,count)])
     x=f[index].select(engine.feature_columns(f)).to_numpy().astype('f')
     return index,np.column_stack([*scores,x]).astype('f')
 
 
-def main(public):
+def main(public, campaign=False):
     CACHE.mkdir(parents=True,exist_ok=True)
     labels=pl.read_parquet(TRAIN/'labels.parquet').partition_by('file_id',as_dict=True)
     groups=pl.read_parquet(TRAIN/'files.parquet').sort('file_id').partition_by('symbol')
@@ -78,7 +123,7 @@ def main(public):
             if (i//5)%3!=fold:continue
             f=load(row)
             z=model.decision_function(f.select(engine.feature_columns(f)).to_numpy().astype('f'))
-            index,x=support(row,f,z,False)
+            index,x=support(row,f,z,False,campaign)
             meta.append((x,truth(row,f)[index]))
         print('Cross-fit fold',fold,flush=True)
     second=fit(meta)
@@ -86,7 +131,7 @@ def main(public):
     for row in target:
         f=load(row,public)
         z=base.decision_function(f.select(engine.feature_columns(f)).to_numpy().astype('f'))
-        index,x=support(row,f,z,public)
+        index,x=support(row,f,z,public,campaign)
         r=z.copy()-100
         r[index]=second.decision_function(x)
         if public:
@@ -95,11 +140,11 @@ def main(public):
             y=truth(row,f)
             results.append([average_precision_score(y,s) for s in [z,r,.5*(z+r)]])
     if public:
-        pl.concat(results).write_parquet(OUT/'support.parquet')
+        pl.concat(results).write_parquet(OUT/('campaign.parquet' if campaign else 'support.parquet'))
     else:
         print('Base, graph propagation, blend',np.round(results,3),np.mean(results,axis=0))
 
 
 if __name__=='__main__':
     with threadpool_limits(2):
-        main('--public' in sys.argv)
+        main('--public' in sys.argv, '--campaign' in sys.argv)
